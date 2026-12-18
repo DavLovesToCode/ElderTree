@@ -30,7 +30,7 @@ public class ConsoleUI {
         System.out.println("================================================================================");
 
         System.out.println("\n--- LIVING LINEAGE TREE ---");
-        printTreeRecursive(root, lineage.getNodes(), "", true);
+        printTreeRecursive(root, lineage.getNodes(), lineage.getNecroticShockTurns() > 0, "", true);
 
         List<Enemy> enemies = waves.getEnemies();
         System.out.println("\n--- ACTIVE BLIGHT THREATS (" + enemies.size() + ") ---");
@@ -57,16 +57,31 @@ public class ConsoleUI {
         }
     }
 
-    private void printTreeRecursive(TreeNode node, List<TreeNode> allNodes, String prefix, boolean isTail) {
-        String connector = (node.getParentId() == -1) ? "" : (isTail ? "└── " : "├── ");
-        String yieldInfo = (node.getResourceYield() > 0)
-                ? String.format(" | Yield: +%.0f/turn", node.getResourceYield() * 5)
-                : "";
+    private void printTreeRecursive(TreeNode node, List<TreeNode> allNodes, boolean isShocked, String prefix, boolean isTail) {
+        String connector = (node.getParentId() == -1) ? "" : (isTail ? "+-- " : "|-- ");
+
+        String yieldInfo = "";
+        if (node.getResourceYield() > 0) {
+            double multiplier = 1.0;
+            for (TreeNode neighbor : allNodes) {
+                if (neighbor.getRole() == Role.CATALYST
+                        && (neighbor.getId() == node.getParentId() || neighbor.getParentId() == node.getId())) {
+                    multiplier += 0.25 * neighbor.getTier();
+                }
+            }
+            double effectiveTurnYield = isShocked ? 0.0 : (node.getResourceYield() * multiplier * 5.0);
+            String boostTag = (!isShocked && multiplier > 1.0)
+                    ? String.format(" (x%.2f)", multiplier)
+                    : "";
+            yieldInfo = String.format(" | Yield: +%.0f/turn%s", effectiveTurnYield, boostTag);
+        }
+
         String sentinelInfo = "";
         if (node instanceof SentinelNode) {
             double dist = ((SentinelNode) node).getPatrolDistance();
             sentinelInfo = dist > 0 ? String.format(" | [MARCHING: %.0fm out]", dist) : " | [GUARDING]";
         }
+
         String costsInfo = (node.getTier() < 5)
                 ? String.format(" [Sprout: %.0f | Evolve: %.0f]", node.getSproutCost(), node.getEvolveCost())
                 : String.format(" [Sprout: %.0f | MAX TIER]", node.getSproutCost());
@@ -82,8 +97,8 @@ public class ConsoleUI {
         }
 
         for (int i = 0; i < children.size(); i++) {
-            String nextPrefix = (node.getParentId() == -1) ? "  " : prefix + (isTail ? "    " : "│   ");
-            printTreeRecursive(children.get(i), allNodes, nextPrefix, i == children.size() - 1);
+            String nextPrefix = (node.getParentId() == -1) ? "  " : prefix + (isTail ? "    " : "|   ");
+            printTreeRecursive(children.get(i), allNodes, isShocked, nextPrefix, i == children.size() - 1);
         }
     }
 
