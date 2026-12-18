@@ -17,15 +17,14 @@ public class TreeNode {
         this.generation = generation;
         this.role = role;
         this.tier = 1;
-        this.maxHp = 100.0;
-        this.hp = 100.0;
+        this.maxHp = (role == Role.PROTECTOR) ? 200.0 : 100.0;
+        this.hp = this.maxHp;
     }
 
     public static void resetIdCounter() {
         idCounter = 1;
     }
 
-    // Polymorphic hooks overridden by specialized subclasses
     public double getResourceYield() {
         return 0.0;
     }
@@ -36,6 +35,10 @@ public class TreeNode {
 
     public double getSentinelDps() {
         return 0.0;
+    }
+
+    public double getTauntChance() {
+        return (role == Role.PROTECTOR) ? (0.20 + 0.10 * tier) : 0.0;
     }
 
     public double getSproutCost() {
@@ -49,7 +52,7 @@ public class TreeNode {
     public void evolve() {
         if (tier < 5) {
             tier++;
-            maxHp += 40.0;
+            maxHp += (role == Role.PROTECTOR) ? 80.0 : 40.0;
             hp = maxHp;
         }
     }
@@ -67,31 +70,11 @@ public class TreeNode {
         this.hp = rootMaxHp;
     }
 
-    public int getId() {
-        return id;
-    }
-
-    public int getParentId() {
-        return parentId;
-    }
-
-    public int getGeneration() {
-        return generation;
-    }
-
-    public Role getRole() {
-        return role;
-    }
-
-    public int getTier() {
-        return tier;
-    }
-
-    public double getHp() {
-        return hp;
-    }
-
-    public double getMaxHp() {
-        return maxHp;
-    }
+    public int getId() { return id; }
+    public int getParentId() { return parentId; }
+    public int getGeneration() { return generation; }
+    public Role getRole() { return role; }
+    public int getTier() { return tier; }
+    public double getHp() { return hp; }
+    public double getMaxHp() { return maxHp; }
 }

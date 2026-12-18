@@ -26,7 +26,16 @@ public class Enemy {
     }
 
     public void takeDamage(double amount) {
-        hp -= amount;
+        double finalDamage = amount;
+        // Corruption Mold: Hardened Carapace reduces incoming damage by 40%
+        if (type == EnemyType.MOLD) {
+            finalDamage *= 0.60;
+        }
+        hp -= finalDamage;
+    }
+
+    public void heal(double amount) {
+        hp = Math.min(type.getMaxHp(), hp + amount);
     }
 
     public boolean isDead() {

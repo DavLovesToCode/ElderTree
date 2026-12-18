@@ -146,7 +146,19 @@ public class LineageManager {
         } else {
             double incomePerSec = 0.0;
             for (TreeNode n : nodes) {
-                incomePerSec += n.getResourceYield();
+                double yield = n.getResourceYield();
+                if (yield > 0.0) {
+                    // Apply +25% per Tier from any connected Catalyst (parent or child)
+                    double multiplier = 1.0;
+                    for (TreeNode neighbor : nodes) {
+                        if (neighbor.getRole() == Role.CATALYST
+                                && (neighbor.getId() == n.getParentId() || neighbor.getParentId() == n.getId())) {
+                            multiplier += 0.25 * neighbor.getTier();
+                        }
+                    }
+                    yield *= multiplier;
+                }
+                incomePerSec += yield;
             }
             double gained = incomePerSec * dtSeconds;
             solarEssence += gained;
@@ -195,5 +207,18 @@ public class LineageManager {
 
     public int getNecroticShockTurns() {
         return necroticShockTurns;
+    }
+    
+    public double drainSolarEssence(double amount) {
+        double drained = Math.min(solarEssence, amount);
+        solarEssence -= drained;
+        return drained;
+    }
+
+    public void inflictBlightGrief(int amount) {
+        griefPoints += amount;
+        if (griefPoints >= 25 && griefPoints < 35 && necroticShockTurns == 0) {
+            necroticShockTurns = 6;
+        }
     }
 }
