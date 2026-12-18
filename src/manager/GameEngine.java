@@ -35,9 +35,10 @@ public class GameEngine {
                 if ("1".equals(choice)) {
                     initNewRun(true);
                     continue;
+                } else if ("0".equals(choice)) {
+                    System.out.println("Farewell, Progenitor.");
+                    break;
                 }
-                System.out.println("Farewell, Progenitor.");
-                break;
             }
 
             if (isVictory) {
@@ -46,8 +47,10 @@ public class GameEngine {
                     isVictory = false;
                     initNewRun(true);
                     continue;
+                } else if ("0".equals(choice)) {
+                    System.out.println("Farewell, Progenitor.");
+                    break;
                 }
-                break;
             }
 
             String cmd = ui.promptCommand();

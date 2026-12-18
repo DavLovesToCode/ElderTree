@@ -196,8 +196,15 @@ public class ConsoleUI {
         System.out.println("Final Stats -> Wave: " + waveCount + " | Total Energy: " + String.format("%.0f", totalEnergy));
         System.out.println("\n[1] Rebirth & Ascend Lineage (Keep Ancient Amber)");
         System.out.println("[0] Exit Game");
-        System.out.print("\nChoose option: ");
-        return scanner.nextLine().trim();
+
+        while (true) {
+            System.out.print("\nChoose option (1 or 0): ");
+            String input = scanner.nextLine().trim();
+            if ("1".equals(input) || "0".equals(input)) {
+                return input;
+            }
+            System.out.println("Invalid option. Please enter 1 to Rebirth or 0 to Exit.");
+        }
     }
 
     public String promptVictory() {
@@ -207,8 +214,15 @@ public class ConsoleUI {
         System.out.println("Your lineage reached Generation 10, Tier 5 Paragon, and 1,000,000 Energy!");
         System.out.println("[1] Ascend & Continue Endless Mode");
         System.out.println("[0] Exit Game");
-        System.out.print("\nChoose option: ");
-        return scanner.nextLine().trim();
+
+        while (true) {
+            System.out.print("\nChoose option (1 or 0): ");
+            String input = scanner.nextLine().trim();
+            if ("1".equals(input) || "0".equals(input)) {
+                return input;
+            }
+            System.out.println("Invalid option. Please enter 1 to Ascend or 0 to Exit.");
+        }
     }
 
     public int promptInt(String prompt) {
