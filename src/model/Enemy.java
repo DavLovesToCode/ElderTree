@@ -1,18 +1,17 @@
 package model;
 
-public class Enemy {
+public class Enemy extends Damageable {
     private static int enemyIdCounter = 1;
 
     private final int id;
     private final EnemyType type;
-    private double hp;
     private double distanceToTarget;
     private int targetNodeId;
 
     public Enemy(EnemyType type, double startDistance, int targetNodeId) {
+        super(type.getMaxHp());
         this.id = enemyIdCounter++;
         this.type = type;
-        this.hp = type.getMaxHp();
         this.distanceToTarget = startDistance;
         this.targetNodeId = targetNodeId;
     }
@@ -25,21 +24,14 @@ public class Enemy {
         distanceToTarget = Math.max(0.0, distanceToTarget - (type.getSpeed() * dtSeconds));
     }
 
+    @Override
     public void takeDamage(double amount) {
         double finalDamage = amount;
         // Corruption Mold: Hardened Carapace reduces incoming damage by 40%
         if (type == EnemyType.MOLD) {
             finalDamage *= 0.60;
         }
-        hp -= finalDamage;
-    }
-
-    public void heal(double amount) {
-        hp = Math.min(type.getMaxHp(), hp + amount);
-    }
-
-    public boolean isDead() {
-        return hp <= 0.0;
+        hp = Math.max(0.0, hp - finalDamage);
     }
 
     public int getId() {
@@ -48,10 +40,6 @@ public class Enemy {
 
     public EnemyType getType() {
         return type;
-    }
-
-    public double getHp() {
-        return hp;
     }
 
     public double getDistanceToTarget() {

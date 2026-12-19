@@ -1,13 +1,13 @@
 package manager;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import model.HarvesterNode;
 import model.MysticNode;
 import model.Role;
 import model.SentinelNode;
 import model.TreeNode;
+import model.LineageDirectory;
 
 public class LineageManager {
     private TreeNode rootNode;
@@ -117,27 +117,16 @@ public class LineageManager {
     }
 
     public List<TreeNode> searchByRole(Role targetRole) {
-        List<TreeNode> results = new ArrayList<>();
-        for (TreeNode n : nodes) {
-            if (n.getRole() == targetRole) {
-                results.add(n);
-            }
-        }
-        return results;
+        return new LineageDirectory(nodes).filterByRole(targetRole);
     }
 
     // SORTING
     public List<TreeNode> sortByTierDescending() {
-        List<TreeNode> sorted = new ArrayList<>(nodes);
-        sorted.sort(Comparator.comparingInt(TreeNode::getTier).reversed()
-                .thenComparingInt(TreeNode::getGeneration));
-        return sorted;
+        return new LineageDirectory(nodes).sortByTierDescending();
     }
 
     public List<TreeNode> sortByLowestHpPercent() {
-        List<TreeNode> sorted = new ArrayList<>(nodes);
-        sorted.sort(Comparator.comparingDouble(n -> n.getHp() / n.getMaxHp()));
-        return sorted;
+        return new LineageDirectory(nodes).sortByLowestHpPercent();
     }
 
     public void advanceEconomyAndHealing(double dtSeconds) {

@@ -1,6 +1,6 @@
 package model;
 
-public class TreeNode {
+public class TreeNode extends Damageable {
     private static int idCounter = 1;
 
     private final int id;
@@ -8,21 +8,23 @@ public class TreeNode {
     private final int generation;
     private final Role role;
     private int tier;
-    private double hp;
-    private double maxHp;
 
     public TreeNode(int parentId, int generation, Role role) {
+        super((role == Role.PROTECTOR) ? 200.0 : 100.0);
         this.id = idCounter++;
         this.parentId = parentId;
         this.generation = generation;
         this.role = role;
         this.tier = 1;
-        this.maxHp = (role == Role.PROTECTOR) ? 200.0 : 100.0;
-        this.hp = this.maxHp;
     }
 
     public static void resetIdCounter() {
         idCounter = 1;
+    }
+
+    @Override
+    public void takeDamage(double amount) {
+        hp = Math.max(0.0, hp - amount);
     }
 
     public double getResourceYield() {
@@ -57,14 +59,6 @@ public class TreeNode {
         }
     }
 
-    public void takeDamage(double amount) {
-        hp = Math.max(0.0, hp - amount);
-    }
-
-    public void heal(double amount) {
-        hp = Math.min(maxHp, hp + amount);
-    }
-
     public void configureRootHp(double rootMaxHp) {
         this.maxHp = rootMaxHp;
         this.hp = rootMaxHp;
@@ -75,6 +69,4 @@ public class TreeNode {
     public int getGeneration() { return generation; }
     public Role getRole() { return role; }
     public int getTier() { return tier; }
-    public double getHp() { return hp; }
-    public double getMaxHp() { return maxHp; }
 }
